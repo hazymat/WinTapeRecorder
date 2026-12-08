@@ -1411,9 +1411,9 @@
    "WinTapeRecorder-0.90.190-dev-delta.nupkg": 4,
    "WinTapeRecorder-0.90.190-dev-full.nupkg": 3,
    "WinTapeRecorder-0.90.190-stable-delta.nupkg": 3,
-   "WinTapeRecorder-0.90.190-stable-full.nupkg": 2,
+   "WinTapeRecorder-0.90.190-stable-full.nupkg": 3,
    "WinTapeRecorder-Portable.exe": 3,
-   "WinTapeRecorder-Setup.exe": 1,
+   "WinTapeRecorder-Setup.exe": 2,
    "releases.dev.json": 11,
    "releases.stable.json": 8
   },
