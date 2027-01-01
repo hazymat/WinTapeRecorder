@@ -5,7 +5,7 @@ namespace WinTapeRecorder.Audio;
 // A small FLAC encoder (fixed predictors, Rice coding, stereo decorrelation): no codec needed from Windows, and lossless by construction
 public sealed class FlacWriter : IDisposable
 {
-    const int BlockSize = 4096;
+    const int BlockSize = 4096, SeekSeconds = 10; // a seek point every 10 s, as the reference encoder does
     readonly FileStream file;
     readonly int sampleRate, channels, bitsPerSample;
     readonly int[][] block; int blockFrames;
@@ -14,8 +14,11 @@ public sealed class FlacWriter : IDisposable
     readonly IncrementalHash md5 = IncrementalHash.CreateHash(HashAlgorithmName.MD5);
     readonly byte[] md5Buffer;
     readonly BitWriter bits = new();
+    readonly int seekPointCount; readonly long audioStart;
+    readonly List<(long firstSample, long offset, int samples)> seekPoints = new();
 
-    public FlacWriter(string path, int sampleRate, int channels, int bitsPerSample)
+    // expectedFrames is the track's length: room for its seek table is kept ahead of the audio and filled in at the end
+    public FlacWriter(string path, int sampleRate, int channels, int bitsPerSample, long expectedFrames)
     {
         if (bitsPerSample is not (16 or 24)) throw new NotSupportedException("FLAC output is 16 or 24-bit.");
         if (channels is < 1 or > 8) throw new NotSupportedException("FLAC holds 1 to 8 channels.");
@@ -24,13 +27,30 @@ public sealed class FlacWriter : IDisposable
         md5Buffer = new byte[BlockSize * channels * (bitsPerSample / 8)];
         file = new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.None, 1 << 16);
         file.Write("fLaC"u8);
-        WriteStreamInfo();
+        seekPointCount = (int)Math.Clamp((expectedFrames + SeekSeconds * sampleRate - 1) / (SeekSeconds * sampleRate), 1, 900_000); // the block's length field holds 24 bits
+        WriteStreamInfo(); WriteSeekTable();
+        audioStart = file.Position;
+    }
+
+    // Lets players jump straight to a time instead of guessing where it sits in the file. Follows STREAMINFO; points not used are placeholders, which the format allows
+    void WriteSeekTable()
+    {
+        var table = new BitWriter();
+        table.Write(0x83, 8); table.Write((uint)seekPointCount * 18, 24); // last metadata block, SEEKTABLE
+        for (var index = 0; index < seekPointCount; index++)
+        {
+            var (firstSample, offset, samples) = index < seekPoints.Count ? seekPoints[index] : (-1, 0, 0);
+            table.Write((uint)(firstSample >> 32), 32); table.Write((uint)firstSample, 32);
+            table.Write((uint)(offset >> 32), 32); table.Write((uint)offset, 32);
+            table.Write((uint)samples, 16);
+        }
+        file.Write(table.Bytes);
     }
 
     void WriteStreamInfo()
     {
         var info = new BitWriter();
-        info.Write(0x80, 8); info.Write(34, 24); // last metadata block, STREAMINFO, 34 bytes
+        info.Write(0x00, 8); info.Write(34, 24); // STREAMINFO, 34 bytes; the seek table follows
         info.Write(BlockSize, 16); info.Write(BlockSize, 16);
         info.Write(maxFrameBytes == 0 ? 0u : (uint)minFrameBytes, 24); info.Write((uint)maxFrameBytes, 24);
         info.Write((uint)sampleRate, 20); info.Write((uint)channels - 1, 3); info.Write((uint)bitsPerSample - 1, 5);
@@ -73,6 +93,8 @@ public sealed class FlacWriter : IDisposable
         bits.AlignToByte();
         bits.Write(Crc16(bits.Bytes), 16);
         var frameBytes = bits.Bytes;
+        // The block holding each 10 s mark gets a seek point
+        if (seekPoints.Count < seekPointCount && totalFrames + blockFrames > (long)seekPoints.Count * SeekSeconds * sampleRate) seekPoints.Add((totalFrames, file.Position - audioStart, blockFrames));
         file.Write(frameBytes);
         minFrameBytes = Math.Min(minFrameBytes, frameBytes.Length); maxFrameBytes = Math.Max(maxFrameBytes, frameBytes.Length);
         totalFrames += blockFrames; frameNumber++; blockFrames = 0;
@@ -220,7 +242,7 @@ public sealed class FlacWriter : IDisposable
     public void Dispose()
     {
         EncodeBlock(); // the partial last block, at its own size
-        WriteStreamInfo();
+        WriteStreamInfo(); WriteSeekTable();
         file.Dispose(); md5.Dispose();
     }
 
