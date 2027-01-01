@@ -33,7 +33,7 @@
    "WinTapeRecorder-0.100.213-stable-full.nupkg": 2,
    "WinTapeRecorder-Portable.exe": 4,
    "WinTapeRecorder-Setup.exe": 1,
-   "releases.dev.json": 7,
+   "releases.dev.json": 8,
    "releases.stable.json": 3
   },
   "prerelease": false,
@@ -47,7 +47,7 @@
    "WinTapeRecorder-0.101.215-stable-full.nupkg": 2,
    "WinTapeRecorder-Portable.exe": 2,
    "WinTapeRecorder-Setup.exe": 1,
-   "releases.dev.json": 6,
+   "releases.dev.json": 7,
    "releases.stable.json": 2
   },
   "prerelease": false,
@@ -56,12 +56,12 @@
  "v0.102.217": {
   "assets": {
    "WinTapeRecorder-0.102.217-dev-delta.nupkg": 2,
-   "WinTapeRecorder-0.102.217-dev-full.nupkg": 4,
+   "WinTapeRecorder-0.102.217-dev-full.nupkg": 5,
    "WinTapeRecorder-0.102.217-stable-delta.nupkg": 5,
    "WinTapeRecorder-0.102.217-stable-full.nupkg": 2,
    "WinTapeRecorder-Portable.exe": 6,
    "WinTapeRecorder-Setup.exe": 8,
-   "releases.dev.json": 5,
+   "releases.dev.json": 6,
    "releases.stable.json": 5
   },
   "prerelease": false,
@@ -99,6 +99,17 @@
   },
   "prerelease": true,
   "published": "2026-11-27T03:45:30Z"
+ },
+ "v0.103.224": {
+  "assets": {
+   "WinTapeRecorder-0.103.224-dev-delta.nupkg": 1,
+   "WinTapeRecorder-0.103.224-dev-full.nupkg": 1,
+   "WinTapeRecorder-Portable.exe": 1,
+   "WinTapeRecorder-Setup.exe": 1,
+   "releases.dev.json": 1
+  },
+  "prerelease": true,
+  "published": "2027-01-01T13:45:46Z"
  },
  "v0.11.22": {
   "assets": {
@@ -1531,7 +1542,7 @@
    "WinTapeRecorder-0.96.205-stable-full.nupkg": 2,
    "WinTapeRecorder-Portable.exe": 3,
    "WinTapeRecorder-Setup.exe": 1,
-   "releases.dev.json": 11,
+   "releases.dev.json": 12,
    "releases.stable.json": 7
   },
   "prerelease": false,
@@ -1545,7 +1556,7 @@
    "WinTapeRecorder-0.97.207-stable-full.nupkg": 2,
    "WinTapeRecorder-Portable.exe": 4,
    "WinTapeRecorder-Setup.exe": 1,
-   "releases.dev.json": 10,
+   "releases.dev.json": 11,
    "releases.stable.json": 6
   },
   "prerelease": false,
@@ -1559,7 +1570,7 @@
    "WinTapeRecorder-0.98.209-stable-full.nupkg": 2,
    "WinTapeRecorder-Portable.exe": 5,
    "WinTapeRecorder-Setup.exe": 1,
-   "releases.dev.json": 9,
+   "releases.dev.json": 10,
    "releases.stable.json": 5
   },
   "prerelease": false,
@@ -1573,7 +1584,7 @@
    "WinTapeRecorder-0.99.211-stable-full.nupkg": 2,
    "WinTapeRecorder-Portable.exe": 2,
    "WinTapeRecorder-Setup.exe": 1,
-   "releases.dev.json": 8,
+   "releases.dev.json": 9,
    "releases.stable.json": 4
   },
   "prerelease": false,
