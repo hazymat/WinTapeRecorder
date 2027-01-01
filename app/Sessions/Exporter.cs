@@ -224,7 +224,7 @@ public static class Exporter
             }
             default:
             {
-                using var flac = new FlacWriter(path, audio.SampleRate, audio.Channels, integerBits);
+                using var flac = new FlacWriter(path, audio.SampleRate, audio.Channels, integerBits, Excluding.KeptFrames(track, session.Exclusions));
                 foreach (var chunk in Chunks(audio, track, session.Exclusions)) flac.Write(chunk);
                 break;
             }
